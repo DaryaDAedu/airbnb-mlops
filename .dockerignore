@@ -1,0 +1,11 @@
+.git/
+.gitignore
+.venv/
+venv/
+.env
+secretkeys.py
+data/
+__pycache__/
+.ipynb_checkpoints/
+*.ipynb
+model.pkl
