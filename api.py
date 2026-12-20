@@ -5,13 +5,18 @@ import pandas as pd
 
 from fastapi import FastAPI
 from pydantic import BaseModel
+from contextlib import asynccontextmanager
 
 MODEL_PATH = os.getenv("MODEL_PATH", "/models/model.pkl")
 
-with open(MODEL_PATH, "rb") as f:
-    pipeline = pickle.load(f)
 
-app = FastAPI(title="Price Prediction")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with open(MODEL_PATH, "rb") as file:
+        app.state.pipeline = pickle.load(file)
+    yield
+
+app = FastAPI(title="Price Prediction", lifespan=lifespan)
 
 
 class Listing(BaseModel):
@@ -29,13 +34,13 @@ class Listing(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_loaded": pipeline is not None}
+    return {"status": "ok", "model_loaded": hasattr(app.state, "pipeline")}
 
 
 @app.post("/predict")
 def predict(listing: Listing):
     X = pd.DataFrame([listing.model_dump()])
     X = X.replace({None: float('nan')})
-    prediction = pipeline.predict(X)[0]
+    prediction = app.state.pipeline.predict(X)[0]
 
     return {"price": float(prediction)}
