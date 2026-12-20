@@ -27,6 +27,11 @@ class Listing(BaseModel):
     room_type: str
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok", "model_loaded": pipeline is not None}
+
+
 @app.post("/predict")
 def predict(listing: Listing):
     X = pd.DataFrame([listing.model_dump()])
