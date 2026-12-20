@@ -19,10 +19,6 @@ from sklearn.metrics import (
 )
 
 
-S3_BUCKET = os.environ["S3_BUCKET"]
-S3_KEY = os.environ["S3_KEY"]
-S3_ENDPOINT_URL = os.environ["S3_ENDPOINT_URL"]
-
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "model.pkl"))
 
 
@@ -88,6 +84,9 @@ def create_pipeline(df, n_estimators=10):
 
 
 def main():
+    S3_BUCKET = os.environ["S3_BUCKET"]
+    S3_KEY = os.environ["S3_KEY"]
+    S3_ENDPOINT_URL = os.environ["S3_ENDPOINT_URL"]
     s3 = boto3.client(
         "s3",
         endpoint_url=S3_ENDPOINT_URL,
